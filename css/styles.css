@@ -791,15 +791,6 @@ footer { background: #081a33; padding: 64px 0 30px; color: rgba(255,255,255,.6);
 @media (max-width: 520px) { .earn-grid { grid-template-columns: 1fr; } .tool-card { flex-direction: column; } }
 
 /* School staffing (K-12) */
-/* Spotlight strip; the "recruiting now" chips show only while the strip is empty */
-.school-live { background: var(--white); border-bottom: 1px solid var(--border); }
-.school-ticker:empty { display: none; }
-.school-fallback { display: none; padding: 22px 0 18px; }
-.school-ticker:empty + .school-fallback { display: block; }
-.school-fallback-head { max-width: 1180px; margin: 0 auto 12px; padding: 0 24px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.school-fallback-head b { font-family: var(--font-head); font-size: 1.2rem; font-weight: 600; color: var(--ink); }
-.school-fallback-head span { font-size: .9rem; color: var(--text-muted); }
-.school-fallback .mpc-track { padding-top: 4px; padding-bottom: 8px; }
 .role-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; background: var(--white); border: 1px solid var(--border); border-radius: 999px; font-size: .9rem; font-weight: 600; color: var(--ink); white-space: nowrap; box-shadow: var(--shadow-sm); transition: border-color .18s, color .18s; }
 .role-chip .ico { color: var(--teal); }
 .role-chip:hover { border-color: var(--teal); color: var(--blue); }

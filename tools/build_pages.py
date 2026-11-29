@@ -553,14 +553,6 @@ HEALTH_HOME = '''
   }).catch(none);
 })();
 </script>
-
-<!-- Candidate spotlights (blinded: no name, employer or school), fed from 100xrecruiting.com.
-     data-only keeps healthcare candidates only (each word is matched anywhere in the title, so
-     short or broad words like "rn", "health" and "hospital" are left out); the strip stays hidden when none match. -->
-<div id="hx-spotlights" style="background:#f4f8fd;"></div>
-<script src="https://100xrecruiting.com/static/spotlight_ticker.js?v=2" data-target="hx-spotlights" data-theme="light"
-        data-only="nurse,nursing,lpn,crna,physician,pa-c,medical,clinical,patient,surgical,radiolog,sonograph,phlebotom,pharmacist,pharmacy,respiratory,physical therap,occupational therap,dentist,dental hygien,dental assist,coding,coder,revenue cycle,reimburse,credentialing,precert,prior auth"
-        data-fallback="{{SITE}}/contact.html" defer></script>
 ''' + PROFILES + '''
 <!-- ── Stats strip ───────────────────────────── -->
 <div class="hero-stats">
@@ -1488,12 +1480,8 @@ PARTNERS = page_hero("Partner Program", "Join Our Partner Program",
 # Since 2026-10-29 the site leads with school staffing (Gus: "we focus on schools"). The law (IDEA)
 # creates the demand and public budgets pay for it, so school pages say "required by law" and
 # "publicly funded", lead with contract and teletherapy, and put direct hire second. Every school
-# page also leads with our edge: the live candidate ticker, the QR code that opens a district's
+# page also leads with our edge: the QR code that opens a district's
 # best-matched blinded candidate, and local independent reps ("We put you in business for yourself").
-# The tickers are the home page's 100X spotlight strip: data-only keeps one role's candidates (each
-# word matched anywhere in the spotlight's title and eyebrow); when none match, the strip stays
-# empty and the "recruiting now" chips under it show instead (CSS :empty).
-SPOTLIGHT_JS = "https://100xrecruiting.com/static/spotlight_ticker.js?v=2"
 REP_JOB = "https://100xjobs.com/job/9853"
 PARTNER_APP = "https://100xrecruiting.com/partners"
 ROLE = {r["key"]: r for r in ROLES}
@@ -1621,46 +1609,9 @@ def edge_strip(key="", here=True):
 '''
 
 
-def school_ticker(roles, label, single=False, chips=None, sid="spotlights"):
-    """The 100X spotlight strip for some school roles, with 'recruiting now' chips that show
-    while no spotlight matches. chips = [(text, href, icon)] replaces the default chips; sid
-    keeps two strips on one page apart."""
-    only = ",".join(r["only"] for r in roles)
-    if chips:
-        items = [f'<a class="role-chip" href="{h}">[[ico:{i}]] {t}</a>' for t, h, i in chips]
-    elif single:
-        r = roles[0]
-        items = [f'<a class="role-chip" href="school-match.html?d={r["key"]}">[[ico:{r["icon"]}]] {t}</a>' for t in r["roles"]]
-    else:
-        items = [f'<a class="role-chip" href="{r["file"]}">[[ico:{r["icon"]}]] {r["nav"]}</a>' for r in roles]
-    while len(items) < 14:   # a few chips, repeated so the loop fills a wide screen
-        items += items
-    chips = "".join(items)
-    dup = chips.replace('<a class="role-chip"', '<a class="role-chip" aria-hidden="true" tabindex="-1"')
-    q = f"?d={roles[0]['key']}" if single else ""
-    return f'''
-<!-- ── Candidate spotlights (blinded: no name, employer or school), fed from 100xrecruiting.com ── -->
-<section class="school-live" id="{sid}" aria-label="{label}">
-  <div id="hx-school-{sid}" class="school-ticker"></div>
-  <div class="school-fallback">
-    <div class="school-fallback-head"><b>🌟 {label}</b><span>Blinded spotlights scroll here as candidates finish screening — no name, employer or school. Recruiting now:</span></div>
-    <div class="mpc-marquee"><div class="mpc-track" style="animation-duration:{len(items) * 7}s">{chips}{dup}</div></div>
-  </div>
-  <script src="{SPOTLIGHT_JS}" data-target="hx-school-{sid}" data-theme="light" data-title="{label}"
-          data-only="{only}"
-          data-fallback="{{{{SITE}}}}/school-match.html{q}" defer></script>
-</section>
-'''
-
-
 SLP = ROLE["slp"]
 SLP_FLAG = SLP["flagship"]
 SLP_CHIPS = [(t, h, "monitor" if "teletherapy" in h else "speech") for t, h in SLP_FLAG["family"]]
-
-
-def slp_ticker():
-    """The first ticker on the home page: the whole SLP family (CCC-SLPs, CFs, SLPAs, bilingual, teletherapy)."""
-    return school_ticker([SLP, ROLE["cfy"]], "Speech-Language Pathologist Spotlights", chips=SLP_CHIPS)
 
 
 def slp_band(alt=False):
@@ -2038,9 +1989,7 @@ def role_page(r):
     related = "\n".join(f'      <a class="tag" href="{x["file"]}">{x["nav"]}</a>'
                         for x in SHOWN if x["group"] == r["group"] and x is not r)
     flagship = r.get("flagship")
-    ticker = (school_ticker([r, ROLE["cfy"]], "Speech-Language Pathologist Spotlights", chips=SLP_CHIPS) if flagship
-              else school_ticker([r], plain(r["nav"]) + " Candidate Spotlights", single=True))
-    return school_hero(crumb, r["h1"], r["hero"], r["photo"], pills, r["key"]) + edge_strip(r["key"]) + ticker + f'''
+    return school_hero(crumb, r["h1"], r["hero"], r["photo"], pills, r["key"]) + edge_strip(r["key"]) + f'''
 <!-- ── What we cover ──────────────────────────── -->
 <section class="section section-alt">
   <div class="container">
@@ -2111,7 +2060,7 @@ def tele_page(r):
     room = "\n".join(f"          <li>{c}</li>" for c in TELE_ROOM)
     others = "\n".join(f'      <a class="tag" href="{x["tele_file"]}">{tele_label(x)} {x["nav"]}</a>' for x in TELE_ROLES if x is not r)
     return school_hero(crumb, f'{label} <em>{r["nav"]}</em> for Schools', r["tele"]["hero"], r["photo"], pills, r["key"]) \
-        + edge_strip(r["key"]) + school_ticker([r], plain(r["nav"]) + " Candidate Spotlights", single=True) + f'''
+        + edge_strip(r["key"]) + f'''
 <!-- ── How remote services work ───────────────── -->
 <section class="section section-alt">
   <div class="container">
@@ -2169,7 +2118,7 @@ ROLES_HUB = school_hero("School Roles", "Every <em>School Role</em> We Staff",
                         "Twenty-three roles across therapy and related services, special education, behavior and mental health, hearing, vision and nursing — on contract for the school year or semester, onsite or by teletherapy.",
                         "photo-1594608661623-aa0bd3a69d98",
                         ["Required by law", "Publicly funded", "Contract first", "Teletherapy where it fits"]) \
-    + edge_strip() + school_ticker(SHOWN, "School Candidate Spotlights") + slp_band(alt=True) + '''
+    + edge_strip() + slp_band(alt=True) + '''
 <!-- ── Every role, by group ───────────────────── -->
 <section class="section" id="roles">
   <div class="container">
@@ -2193,7 +2142,7 @@ TELE_HUB = school_hero('<a href="school-staffing.html">School Roles</a><span>/</
                        "When no one local can be found, licensed providers deliver IEP services by live video — speech, OT, psychology, counseling, behavior, hearing, vision and instruction.",
                        "photo-1588072432836-e10032774350",
                        ["Licensed in your state", "Live, real-time sessions", "Onsite helper when needed", "Contract first"]) \
-    + edge_strip() + school_ticker(TELE_ROLES, "Remote-Ready Candidate Spotlights") + '''
+    + edge_strip() + '''
 <!-- ── How teletherapy works ──────────────────── -->
 <section class="section section-alt">
   <div class="container two-col" style="align-items:start;">
@@ -2620,7 +2569,7 @@ REPS = school_hero("Sell for Us", "<em>We Put You in Business</em> for Yourself"
       <a href="school-match.html" class="btn btn-outline-white btn-lg">[[ico:qr]] Match a Job Description</a>''',
     f'''      <a href="{REP_JOB}" target="_blank" rel="noopener" class="btn btn-white btn-lg">Apply on 100X ↗</a>
       <a href="{PARTNER_APP}" target="_blank" rel="noopener" class="btn btn-outline-white btn-lg">Partner Application ↗</a>''') \
-    + edge_strip() + school_ticker(SHOWN, "School Candidate Spotlights") + '''
+    + edge_strip() + '''
 <!-- ── Why schools ────────────────────────────── -->
 <section class="section section-alt">
   <div class="container two-col" style="align-items:start;">
@@ -2723,7 +2672,7 @@ REPS = school_hero("Sell for Us", "<em>We Put You in Business</em> for Yourself"
 RESOURCES = school_hero("Resources", "School Staffing <em>Resources</em>",
                         "Plain-English explainers and guides for special education directors, superintendents and district HR.",
                         "photo-1497633762265-9d179a990aa6", ["Role explainers", "IDEA staffing guide", "Market view"]) \
-    + edge_strip() + school_ticker(SHOWN, "School Candidate Spotlights") + '''
+    + edge_strip() + '''
 <!-- ── Articles ───────────────────────────────── -->
 <section class="section section-alt">
   <div class="container">
@@ -2807,7 +2756,7 @@ def state_page(st):
     crumb = f'<a href="school-staffing.html#states">States</a><span>/</span>{st["name"]}'
     return school_hero(crumb, st["h1"], st["hero"], "photo-1580582932707-520aed937b7b",
                        ["Contract first", "Onsite &amp; teletherapy", f"Credentials checked for {st['name']}"]) \
-        + edge_strip() + school_ticker(SHOWN, "School Candidate Spotlights") + f'''
+        + edge_strip() + f'''
 <!-- ── Special education in the state ─────────── -->
 <section class="section section-alt">
   <div class="container two-col" style="align-items:start;">
