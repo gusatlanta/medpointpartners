@@ -16,11 +16,16 @@ from html import unescape
 from pathlib import Path
 
 from atlanta_areas import AREAS, SF_BASE
+from atlanta_areas_more import AREAS_MORE
+from health_roles import GROUPS as ROLE_GROUPS, all_roles
+from national_metros import all_metros
 from hire_talent import HIRE_TALENT, HIRE_TALENT_HEAD
 from school_articles import ARTICLES
 from school_pay import GUIDE, PAY, money, school_share
 from school_roles import DISPLAY_ORDER, GROUPS, ROLES
 from school_states import STATES
+
+AREAS = AREAS + AREAS_MORE   # ATL_AREAS_v2: 27 metro Atlanta areas, the same set as Staff Financial
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 SITE = "https://www.medpointpartners.com"
@@ -113,7 +118,7 @@ NAV = '''
       <ul class="nav-links" id="navLinks">
         <li><a href="hire-talent.html">Hire Talent</a></li>
         <li><a href="services.html">Services</a></li>
-        <li><a href="services.html#titles">Specialties</a></li>
+        <li><a href="positions-we-place.html">Specialties</a></li>
         <li><a href="temp-staffing.html">Temp Staffing</a></li>
         <li><a href="about.html">About</a></li>
         <li><a href="partners.html">Partner Program</a></li>
@@ -157,7 +162,8 @@ FOOTER = '''
         <ul>
           <li><a href="https://www.northpointsearchgroup.com/">Part of NorthPoint Search Group</a></li>
           <li><a href="https://www.stafffinancial.com/">Staff Financial: Accounting &amp; Finance</a></li>
-          <li><a href="index.html#areas">Metro Atlanta Areas</a></li>
+          <li><a href="positions-we-place.html">Positions We Place</a></li>
+          <li><a href="healthcare-staffing-locations.html">Healthcare Staffing Locations</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -285,8 +291,25 @@ SPECIALTIES = ["Registered Nurses (RN)", "LPNs &amp; CNAs", "Nurse Practitioners
                "Practice Administrators &amp; Leadership"]
 
 
+# POSITIONS_WE_PLACE_v1: each home-page specialty opens its role page (or its group on the positions page).
+SPECIALTY_LINKS = {
+    "Registered Nurses (RN)": "registered-nurse-staffing.html", "LPNs &amp; CNAs": "licensed-practical-nurse-staffing.html",
+    "Nurse Practitioners (NP)": "nurse-practitioner-staffing.html", "Physician Assistants (PA-C)": "physician-assistant-staffing.html",
+    "Physicians (MD / DO)": "physician-staffing.html", "Medical Assistants": "medical-assistant-staffing.html",
+    "Imaging &amp; Surgical Techs": "positions-we-place.html#allied", "Therapy &amp; Rehab": "physical-therapist-staffing.html",
+    "Front Desk &amp; Patient Access": "patient-access-representative-staffing.html",
+    "Coding, Billing &amp; Revenue Cycle": "positions-we-place.html#revenue",
+    "Practice Administrators &amp; Leadership": "practice-administrator-staffing.html",
+}
+
+
+def linked(text, href):
+    return f'<a href="{href}" style="color:inherit;text-decoration:none;">{text}</a>' if href else text
+
+
 def specialty_grid():
-    return "\n".join(f'          <div class="specialty-item"><span class="specialty-dot"></span>{s}</div>' for s in SPECIALTIES)
+    return "\n".join(f'          <div class="specialty-item"><span class="specialty-dot"></span>{linked(s, SPECIALTY_LINKS.get(s))}</div>'
+                     for s in SPECIALTIES)
 
 
 SETTINGS = [("hospital", "Hospitals &amp; Health Systems"), ("stethoscope", "Physician Groups &amp; Specialty Practices"),
@@ -857,10 +880,30 @@ TITLE_GROUPS = [
 ]
 
 
+# POSITIONS_WE_PLACE_v1: titles on services.html that have their own page link to it.
+TITLE_LINKS = {
+    "Registered Nurse (RN)": "registered-nurse", "Licensed Practical Nurse (LPN)": "licensed-practical-nurse",
+    "Certified Nursing Assistant (CNA)": "certified-nursing-assistant", "Charge Nurse &amp; Nurse Manager": "nurse-manager",
+    "Director of Nursing (DON)": "director-of-nursing", "Physician (MD / DO)": "physician",
+    "Nurse Practitioner (NP)": "nurse-practitioner", "Physician Assistant (PA-C)": "physician-assistant", "CRNA": "crna",
+    "Radiologic, CT &amp; MRI Technologist": "radiologic-technologist", "Sonographer": "sonographer",
+    "Surgical Technologist": "surgical-technologist", "Medical Lab &amp; Phlebotomy": "phlebotomist",
+    "Respiratory Therapist": "respiratory-therapist", "Physical, Occupational &amp; Speech Therapist": "physical-therapist",
+    "Medical Assistant (MA / CMA)": "medical-assistant", "Front Desk &amp; Receptionist": "patient-access-representative",
+    "Scheduler &amp; Patient Access": "patient-access-representative", "Referral Coordinator": "prior-authorization-specialist",
+    "Precertification &amp; Prior Auth": "prior-authorization-specialist",
+    "Credentialing &amp; Payer Enrollment": "credentialing-specialist", "Revenue Cycle Manager": "revenue-cycle-manager",
+    "Director of Revenue Cycle": "revenue-cycle-manager", "Medical Coder (CPC / CCS)": "medical-coder",
+    "CDI Specialist": "medical-coder", "Billing, A/R &amp; Collections": "medical-biller",
+    "Practice Administrator": "practice-administrator", "Practice &amp; Clinic Manager": "practice-manager",
+}
+
+
 def title_groups():
     out = []
     for g, titles in TITLE_GROUPS:
-        items = "\n".join(f'          <div class="specialty-item"><span class="specialty-dot"></span>{t}</div>' for t in titles)
+        items = "\n".join(f'          <div class="specialty-item"><span class="specialty-dot"></span>'
+                          f'{linked(t, TITLE_LINKS.get(t) and TITLE_LINKS[t] + "-staffing.html")}</div>' for t in titles)
         out.append(f'''      <div>
         <h3 style="font-size:1.1rem;margin-bottom:14px;">{g}</h3>
         <div class="specialty-grid" style="grid-template-columns:1fr;">
@@ -2280,7 +2323,7 @@ def area_body(a, i):
         <div class="faq-a">{ans}</div>
       </details>''' for q, ans in a["faq"])
     near = " ".join(f'<a class="role-chip" href="{area_file(AREA_BY_SLUG[n])}">{area_short(AREA_BY_SLUG[n])}</a>' for n in a["nearby"])
-    return page_hero(f'<a href="index.html#areas">Metro Atlanta</a><span>/</span>{a["city"]}',
+    return page_hero(f'<a href="healthcare-staffing-locations.html">Metro Atlanta</a><span>/</span>{a["city"]}',
                      f'Healthcare Staffing in <em>{a["city"]}, GA</em>', a["hero"], AREA_PHOTOS[i % len(AREA_PHOTOS)]) + f'''
 <section class="section">
   <div class="container two-col" style="align-items:start;">
@@ -2307,7 +2350,7 @@ def area_body(a, i):
     <div class="feature-list">
 {roles}
     </div>
-    <p class="section-sub" style="margin-top:24px;">Temp, temp-to-hire, Direct Hire or retained search. <a href="services.html">How each works →</a></p>
+    <p class="section-sub" style="margin-top:24px;">Temp, temp-to-hire, Direct Hire or retained search. <a href="services.html">How each works →</a> · <a href="positions-we-place.html">Every position we place →</a></p>
   </div>
 </section>
 
@@ -2323,7 +2366,7 @@ def area_body(a, i):
 <section class="section section-alt" style="padding:52px 0;">
   <div class="container">
     <span class="section-kicker">Nearby</span>
-    <p style="margin:10px 0 18px;">{near} <a class="role-chip" href="index.html#areas">All areas</a></p>
+    <p style="margin:10px 0 18px;">{near} <a class="role-chip" href="healthcare-staffing-locations.html">All locations</a></p>
     <p class="text-muted">Accounting or finance hire? <a href="{SF_BASE}/{a["slug"]}-ga.html">Staff Financial in {short}</a>. Parent company: <a href="https://www.northpointsearchgroup.com/">NorthPoint Search Group</a>.</p>
   </div>
 </section>
@@ -2336,7 +2379,7 @@ def area_schema(a):
     return [
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
-            {"@type": "ListItem", "position": 2, "name": "Metro Atlanta", "item": SITE + "/#areas"},
+            {"@type": "ListItem", "position": 2, "name": "Metro Atlanta", "item": SITE + "/healthcare-staffing-locations.html"},
             {"@type": "ListItem", "position": 3, "name": a["city"], "item": url}]},
         {"@type": "Service", "name": f"Healthcare staffing in {a['city']}, GA", "url": url,
          "serviceType": ["Healthcare staffing", "Medical staffing", "Temp healthcare staffing", "Direct Hire healthcare recruiting"],
@@ -2352,15 +2395,18 @@ def area_schema(a):
 
 def areas_band():
     chips = " ".join(f'<a class="role-chip" href="{area_file(a)}">{area_short(a)}</a>' for a in AREAS)
+    far = " ".join(f'<a class="role-chip" href="{metro_file(m)}">{m["place"]}</a>' for m in METROS)
     return f'''
-<!-- ── Metro Atlanta areas (generated from tools/atlanta_areas.py) ── -->
+<!-- ── Metro Atlanta areas and U.S. metros (tools/atlanta_areas*.py, tools/national_metros*.py) ── -->
 <section class="section" id="areas" style="padding:56px 0;">
   <div class="container">
     <div class="centered">
-      <span class="section-kicker">Metro Atlanta</span>
+      <span class="section-kicker">Locations</span>
       <h2 class="section-title">Healthcare Staffing <em>by Area</em></h2>
     </div>
     <p style="text-align:center;margin-top:18px;">{chips}</p>
+    <p style="text-align:center;margin-top:10px;">{far}</p>
+    <p style="text-align:center;margin-top:14px;"><a href="{LOCATIONS_FILE}">All healthcare staffing locations →</a></p>
   </div>
 </section>
 '''
@@ -2369,7 +2415,334 @@ def areas_band():
 AREA_PAGES = [(area_file(a), f"Healthcare Staffing in {a['city']}, GA | MedPoint Partners", a["desc"], area_body(a, i), area_schema(a), "")
               for i, a in enumerate(AREAS)]
 
-HOME = school_band() + HEALTH_HOME.replace("{{HOME_FAQ}}", faq_html()) + areas_band() + cta()
+# ───────────── Positions We Place, U.S. metros and the locations hub (POSITIONS_WE_PLACE_v1, NATIONAL_METROS_v1) ─────────────
+# Data: tools/health_roles.py (+ _a, _b) and tools/national_metros.py (+ _a, _b).
+HEALTH_ROLES = all_roles()
+HEALTH_ROLE_BY_SLUG = {r["slug"]: r for r in HEALTH_ROLES}
+METROS = all_metros()
+METRO_BY_SLUG = {m["slug"]: m for m in METROS}
+POSITIONS_FILE = "positions-we-place.html"
+LOCATIONS_FILE = "healthcare-staffing-locations.html"
+
+
+def metro_file(m):
+    return f"healthcare-staffing-{m['slug']}.html"
+ROLE_ICONS = {"nursing": "heart", "advanced": "stethoscope", "allied": "activity", "office": "clipboard",
+              "revenue": "receipt", "leadership": "briefcase"}
+ROLE_AREA_LINKS = ["midtown", "buckhead", "sandy-springs", "alpharetta", "marietta", "lawrenceville", "decatur", "gainesville"]
+strip_amp = lambda t: unescape(re.sub(r"<[^>]+>", "", t))   # noqa: E731
+
+
+def role_file(slug):
+    return f"{slug}-staffing.html"
+
+
+def a_an(word):
+    return "an" if word[:1].upper() in "AEIOU" else "a"
+
+
+def chip(href, text):
+    return f'<a class="role-chip" href="{href}">{text}</a>'
+
+
+def faq_block(faq):
+    return "\n".join(f'''      <details>
+        <summary>{q}</summary>
+        <div class="faq-a">{ans}</div>
+      </details>''' for q, ans in faq)
+
+
+def faq_ld(faq):
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": strip_amp(q), "acceptedAnswer": {"@type": "Answer", "text": strip_amp(ans)}} for q, ans in faq]}
+
+
+def crumbs_ld(*items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": strip_amp(n), "item": u} for i, (n, u) in enumerate(items)]}
+
+
+def positions_groups():
+    blocks = []
+    for key, label in ROLE_GROUPS.items():
+        links = "\n".join(f'          <li><a href="{role_file(r["slug"])}">{r["title"]}</a></li>' for r in HEALTH_ROLES if r["group"] == key)
+        blocks.append(f'''      <div class="pos-col">
+        <h3><a href="{POSITIONS_FILE}#{key}">{label}</a></h3>
+        <ul>
+{links}
+        </ul>
+      </div>''')
+    return '    <div class="pos-grid">\n' + "\n".join(blocks) + "\n    </div>"
+
+
+def positions_band():
+    return f'''
+<!-- ── Positions We Place (generated from tools/health_roles.py) ── -->
+<section class="section section-alt" id="positions" style="scroll-margin-top:calc(var(--nav-h) + 8px);">
+  <div class="container">
+    <div class="centered">
+      <span class="section-kicker">Positions We Place</span>
+      <h2 class="section-title">Healthcare Positions <em>We Place</em></h2>
+      <div class="section-divider"></div>
+      <p class="section-sub">MedPoint Partners places every one of these positions directly, as temp, temp-to-hire or Direct Hire. Pick a role to see how we recruit for it.</p>
+    </div>
+{positions_groups()}
+    <p style="text-align:center;margin-top:30px;"><a href="{POSITIONS_FILE}">Every position we place →</a></p>
+  </div>
+</section>
+'''
+
+
+def role_body(r, i):
+    t = r["title"]
+    settings = "\n".join(f"          <li>{s}</li>" for s in r["settings"])
+    faq = list(r["faq"]) + [(f"How do I request {a_an(t)} {t}?",
+                             "Use the Get Started form with the setting, shift and start date, or call 404-250-0790.")]
+    related = " ".join(chip(role_file(s), HEALTH_ROLE_BY_SLUG[s]["title"]) for s in r["related"])
+    areas = " ".join(chip(area_file(AREA_BY_SLUG[s]), area_short(AREA_BY_SLUG[s])) for s in ROLE_AREA_LINKS)
+    return page_hero(f'<a href="{POSITIONS_FILE}">Positions We Place</a><span>/</span>{t}',
+                     f'{t} Staffing in <em>Atlanta</em>', r["hero"], AREA_PHOTOS[i % len(AREA_PHOTOS)]) + f'''
+<section class="section">
+  <div class="container two-col" style="align-items:start;">
+    <div class="prose">
+      <span class="section-kicker">{ROLE_GROUPS[r["group"]]}</span>
+      <h2 class="section-title">What {a_an(t)} {t} <em>Does</em></h2>
+      <div class="section-divider"></div>
+      <p class="prose-answer"><strong>MedPoint Partners places {r["plural"]}.</strong> {r["work"]}</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="panel-label">Where {r["plural"]} Work</span></div>
+      <ul class="checklist">
+{settings}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container prose">
+    <span class="section-kicker">How We Recruit</span>
+    <h2 class="section-title">Screening {r["plural"]}</h2>
+    <div class="section-divider"></div>
+    <p>{r["screen"]}</p>
+    <h3>Questions We Ask Before the Search</h3>
+    <p>{r["scope"]}</p>
+    <h3>Temp, Temp-to-Hire or Direct Hire</h3>
+    <p>{r["terms"]} <a href="services.html">How each works →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="centered"><span class="section-kicker">Questions</span><h2 class="section-title">{t} Staffing FAQ</h2></div>
+    <div class="faq">
+{faq_block(faq)}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" style="padding:52px 0;">
+  <div class="container">
+    <span class="section-kicker">Related Positions</span>
+    <p style="margin:10px 0 18px;">{related} {chip(POSITIONS_FILE, "All positions")}</p>
+    <span class="section-kicker">Where We Staff</span>
+    <p style="margin:10px 0 18px;">{areas} {chip(LOCATIONS_FILE, "All locations")}</p>
+    <p class="text-muted">Want to see people first? <a href="hire-talent.html">Search healthcare talent by job title</a>.</p>
+  </div>
+</section>
+''' + cta(f"Need {a_an(t)} {t}?", "Tell us the setting, shift and start date.")
+
+
+def role_schema(r):
+    url = f"{SITE}/{role_file(r['slug'])}"
+    faq = list(r["faq"]) + [(f"How do I request {a_an(r['title'])} {r['title']}?",
+                             "Use the Get Started form with the setting, shift and start date, or call 404-250-0790.")]
+    return [
+        crumbs_ld(("Home", SITE + "/"), ("Positions We Place", f"{SITE}/{POSITIONS_FILE}"), (r["title"], url)),
+        {"@type": "Service", "name": f"{strip_amp(r['title'])} staffing in Atlanta", "url": url,
+         "serviceType": [f"{strip_amp(r['title'])} staffing", "Healthcare staffing", "Direct Hire healthcare recruiting"],
+         "provider": {"@id": SITE + "/#organization"}, "description": strip_amp(r["desc"]),
+         "areaServed": [{"@type": "City", "name": "Atlanta, Georgia"}, {"@type": "State", "name": "Georgia"},
+                        {"@type": "Country", "name": "United States"}]},
+        faq_ld(faq),
+    ]
+
+
+def metro_body(m, i):
+    city = m["place"] if m["slug"] == "washington-dc" else m["city"]   # "Washington" alone reads as the state
+    remote = m["region"] == "remote"
+    roles = "\n".join(f'''      <div class="feature">
+        <div class="feature-icon">[[ico:stethoscope]]</div>
+        <div><h4>{t}</h4><p>{d}</p></div>
+      </div>''' for t, d in m["roles"])
+    notes = "\n".join(f"          <li>{n}</li>" for n in m["notes"])
+    near = " ".join(chip(metro_file(METRO_BY_SLUG[n]), METRO_BY_SLUG[n]["place"]) for n in m["nearby"])
+    h1 = "Remote <em>Healthcare Staffing</em>" if remote else f'Healthcare Staffing in <em>{m["place"]}</em>'
+    where = "remote roles" if remote else f"{city} roles"
+    sf = f"{SF_BASE}/{m['slug']}.html"
+    return page_hero(f'<a href="{LOCATIONS_FILE}">Locations</a><span>/</span>{m["place"]}', h1, m["hero"],
+                     AREA_PHOTOS[(i + 1) % len(AREA_PHOTOS)]) + f'''
+<section class="section">
+  <div class="container two-col" style="align-items:start;">
+    <div class="prose">
+      <span class="section-kicker">{m["kicker"]}</span>
+      <h2 class="section-title">Healthcare Hiring {"for <em>Remote Teams</em>" if remote else f"in <em>{city}</em>"}</h2>
+      <div class="section-divider"></div>
+      <p class="prose-answer"><strong>{m["lede"]}</strong></p>
+      <p>{m["market"]}</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="panel-label">Screening for {"Remote Roles" if remote else city}</span></div>
+      <ul class="checklist">
+{notes}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <span class="section-kicker">Roles We Fill</span>
+    <h2 class="section-title">Who We Place {"<em>Remotely</em>" if remote else f"in <em>{city}</em>"}</h2>
+    <div class="feature-list">
+{roles}
+    </div>
+    <p class="section-sub" style="margin-top:24px;">Direct Hire and retained search for {where}. We place temps only where MedPoint can run payroll and only clinicians licensed for that state, so ask us first. <a href="{POSITIONS_FILE}">Every position we place →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container prose">
+    <span class="section-kicker">Licensing &amp; Hiring Rules</span>
+    <h2 class="section-title">{m["rules_h2"]}</h2>
+    <div class="section-divider"></div>
+    <p>{m["rules"]}</p>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="centered"><span class="section-kicker">Questions</span><h2 class="section-title">{"Remote Healthcare Staffing" if remote else f"Healthcare Staffing in {city}"}</h2></div>
+    <div class="faq">
+{faq_block(m["faq"])}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding:52px 0;">
+  <div class="container">
+    <span class="section-kicker">More Locations</span>
+    <p style="margin:10px 0 18px;">{near} {chip(LOCATIONS_FILE, "All locations")}</p>
+    <p class="text-muted">Accounting or finance hire? <a href="{sf}">Staff Financial {"for remote roles" if remote else "in " + city}</a>. Parent company: <a href="https://www.northpointsearchgroup.com/">NorthPoint Search Group</a>.</p>
+  </div>
+</section>
+''' + cta("Healthcare Staffing<br>" + ("for Remote Roles" if remote else f"in {city}"),
+          "Tell us about the role, the state it works in and the start date.")
+
+
+def metro_schema(m):
+    url = f"{SITE}/{metro_file(m)}"
+    remote = m["region"] == "remote"
+    area = ({"@type": "Country", "name": "United States"} if remote else
+            {"@type": "City", "name": f"{m['city']}, {m['state']}", "containedInPlace": {"@type": "State", "name": m["state"]}})
+    return [
+        crumbs_ld(("Home", SITE + "/"), ("Locations", f"{SITE}/{LOCATIONS_FILE}"), (m["place"], url)),
+        {"@type": "Service", "name": "Remote healthcare staffing" if remote else f"Healthcare staffing in {m['place']}", "url": url,
+         "serviceType": ["Healthcare staffing", "Medical staffing", "Direct Hire healthcare recruiting"],
+         "provider": {"@id": SITE + "/#organization"}, "description": strip_amp(m["desc"]), "areaServed": area,
+         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Healthcare roles",
+                             "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": strip_amp(t)}} for t, _ in m["roles"]]}},
+        faq_ld(m["faq"]),
+    ]
+
+
+def positions_body():
+    sections = []
+    for n, (key, label) in enumerate(ROLE_GROUPS.items()):
+        items = "\n".join(f'''      <div class="feature">
+        <div class="feature-icon">[[ico:{ROLE_ICONS[key]}]]</div>
+        <div><h4><a href="{role_file(r["slug"])}">{r["title"]} Staffing</a></h4><p>{r["card"]}</p></div>
+      </div>''' for r in HEALTH_ROLES if r["group"] == key)
+        sections.append(f'''
+<section class="section{" section-alt" if n % 2 else ""}" id="{key}" style="scroll-margin-top:calc(var(--nav-h) + 8px);">
+  <div class="container">
+    <span class="section-kicker">Positions We Place</span>
+    <h2 class="section-title">{label}</h2>
+    <div class="feature-list">
+{items}
+    </div>
+  </div>
+</section>''')
+    return page_hero("Positions We Place", "Healthcare Positions <em>We Place</em>",
+                     "MedPoint Partners places nurses, advanced practice providers and physicians, allied health and therapy staff, "
+                     "medical office and patient access staff, coders and billers, and practice leaders. Temp, temp-to-hire or Direct Hire.",
+                     AREA_PHOTOS[0]) + "".join(sections) + "\n" + cta("Hiring for One of<br>These Positions?",
+                                                                     "Tell us the role, the setting and the start date.")
+
+
+def positions_schema():
+    return [
+        crumbs_ld(("Home", SITE + "/"), ("Positions We Place", f"{SITE}/{POSITIONS_FILE}")),
+        {"@type": "ItemList", "name": "Healthcare positions MedPoint Partners places", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": f"{strip_amp(r['title'])} staffing", "url": f"{SITE}/{role_file(r['slug'])}"}
+            for i, r in enumerate(HEALTH_ROLES)]},
+    ]
+
+
+def locations_body():
+    metro = " ".join(chip(area_file(a), area_short(a)) for a in AREAS)
+    far = " ".join(chip(metro_file(m), m["place"]) for m in METROS if m["region"] == "national")
+    remote = " ".join(chip(metro_file(m), m["place"]) for m in METROS if m["region"] == "remote")
+    return page_hero("Locations", "Healthcare Staffing <em>Locations</em>",
+                     "MedPoint Partners staffs healthcare employers across metro Atlanta, and runs Direct Hire searches in major U.S. metros and for remote roles.",
+                     AREA_PHOTOS[1]) + f'''
+<section class="section">
+  <div class="container">
+    <span class="section-kicker">Metro Atlanta</span>
+    <h2 class="section-title">Metro Atlanta <em>Areas</em></h2>
+    <div class="section-divider"></div>
+    <p class="section-sub">Temp, temp-to-hire and Direct Hire, with MedPoint as Employer of Record for temps.</p>
+    <p style="margin-top:18px;">{metro}</p>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <span class="section-kicker">Across the U.S.</span>
+    <h2 class="section-title">U.S. Metros <em>and Remote</em></h2>
+    <div class="section-divider"></div>
+    <p class="section-sub">Direct Hire and retained searches for on-site, hybrid and remote roles. We place temps only where MedPoint can run payroll and only clinicians licensed for that state.</p>
+    <p style="margin-top:18px;">{far} {remote}</p>
+  </div>
+</section>
+''' + cta()
+
+
+def locations_schema():
+    pages = [(f"Healthcare staffing in {a['city']}, GA", area_file(a)) for a in AREAS] + \
+            [("Remote healthcare staffing" if m["region"] == "remote" else f"Healthcare staffing in {m['place']}", metro_file(m)) for m in METROS]
+    return [
+        crumbs_ld(("Home", SITE + "/"), ("Locations", f"{SITE}/{LOCATIONS_FILE}")),
+        {"@type": "ItemList", "name": "MedPoint Partners healthcare staffing locations", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "url": f"{SITE}/{f}"} for i, (n, f) in enumerate(pages)]},
+    ]
+
+
+ROLE_PAGES = [(role_file(r["slug"]), f"{r['title']} Staffing in Atlanta | MedPoint Partners", r["desc"], role_body(r, i), role_schema(r), "")
+              for i, r in enumerate(HEALTH_ROLES)]
+METRO_PAGES = [(metro_file(m), "Remote Healthcare Staffing | MedPoint Partners" if m["region"] == "remote"
+                else f"Healthcare Staffing in {m['place']} | MedPoint Partners", m["desc"], metro_body(m, i), metro_schema(m), "")
+               for i, m in enumerate(METROS)]
+HUB_PAGES = [
+    (POSITIONS_FILE, "Healthcare Positions We Place | MedPoint Partners",
+     "Healthcare positions MedPoint Partners places in Atlanta: nurses, NPs, PAs, physicians, allied health, medical office, coding, billing and practice leaders.",
+     positions_body(), positions_schema(), ""),
+    (LOCATIONS_FILE, "Healthcare Staffing Locations | MedPoint Partners",
+     "MedPoint Partners healthcare staffing locations: 27 metro Atlanta areas, 15 U.S. metros and remote roles. Temp, temp-to-hire and Direct Hire.",
+     locations_body(), locations_schema(), ""),
+]
+
+HOME = school_band() + HEALTH_HOME.replace("{{HOME_FAQ}}", faq_html()) + positions_band() + areas_band() + cta()
 
 
 # ── Hire School Staff: the district's two-step job order ──
@@ -3267,7 +3640,7 @@ PAGES = [
     ("partners.html", "Partner Program | Refer &amp; Earn | MedPoint Partners",
      "Physicians and healthcare leaders: refer a hiring need, we fill it, and you earn 10% on direct hire placements and 25% of temp net spread.",
      PARTNERS, None, ""),
-] + AREA_PAGES + SCHOOL_PAGES
+] + AREA_PAGES + HUB_PAGES + ROLE_PAGES + METRO_PAGES + SCHOOL_PAGES
 
 # Old ClickFunnels addresses -> the new page that covers the same thing. Each gets a tiny page
 # that forwards at once (Render's own redirect rules never took effect for these).
@@ -3337,7 +3710,7 @@ def write_qr_codes():
     print("wrote", len(ROLES) + 1, "QR codes")
 
 
-BUILD_DATE = "2026-11-29"   # lastmod for sitemap.xml; bump it when pages change
+BUILD_DATE = "2026-11-30"   # lastmod for sitemap.xml; bump it when pages change
 
 
 def page_priority(file):
@@ -3345,8 +3718,12 @@ def page_priority(file):
         return "1.0"
     if file in ("school-staffing.html", "hire-school-staff.html"):
         return "0.9"
-    if file in ("school-teletherapy-staffing.html", "services.html", "hire-talent.html") or file in {r["file"] for r in ROLES}:
+    if file in ("school-teletherapy-staffing.html", "services.html", "hire-talent.html", POSITIONS_FILE) or file in {r["file"] for r in ROLES}:
         return "0.8"
+    if file in {f for f, *_ in ROLE_PAGES}:
+        return "0.8"
+    if file == LOCATIONS_FILE or file in {f for f, *_ in METRO_PAGES}:
+        return "0.7"
     if file in {r.get("tele_file") for r in ROLES} or file in {st["file"] for st in STATES} or file in {f for f, *_ in AREA_PAGES}:
         return "0.7"
     return "0.6"
@@ -3388,8 +3765,18 @@ Accounting and finance roles (CFOs, controllers, accountants), in healthcare or 
 - Contact: {u("contact.html")}
 - Job board: {JOB_BOARD}
 
+## Positions we place
+MedPoint Partners places each of these directly. All positions: {u(POSITIONS_FILE)}
+""" + "\n".join(f"- {strip_amp(label)}: " + ", ".join(f"{r['title']} ({u(role_file(r['slug']))})" for r in HEALTH_ROLES if r["group"] == key)
+                for key, label in ROLE_GROUPS.items()) + f"""
+
 ## Healthcare staffing in metro Atlanta
+All locations: {u(LOCATIONS_FILE)}
 """ + "\n".join(f"- {a['city']}, GA: {u(area_file(a))}" for a in AREAS) + f"""
+
+## Healthcare staffing in U.S. metros and remote
+Direct Hire and retained searches; temps only where MedPoint can run payroll and the clinician is licensed for that state.
+""" + "\n".join(f"- {m['place']}: {u(metro_file(m))}" for m in METROS) + f"""
 
 ## Contact
 - Phone: 404-250-0790 or 678-777-5627
