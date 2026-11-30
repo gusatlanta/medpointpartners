@@ -986,3 +986,17 @@ footer { background: #081a33; padding: 64px 0 30px; color: rgba(255,255,255,.6);
 .compare-card .checklist { margin: 4px 0 6px; }
 .compare-card .trio-link { margin-top: auto; }
 @media (max-width: 900px) { .slp-band, .compare-grid { grid-template-columns: 1fr; gap: 28px; } }
+
+/* POSITIONS_WE_PLACE_v1: the Positions We Place grid on the home page */
+.pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px 32px; margin-top: 40px; }
+.pos-col h3 { font-family: var(--font-head); font-size: 1.2rem; font-weight: 600; color: var(--ink); padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
+.pos-col h3 a { color: inherit; text-decoration: none; }
+.pos-col h3 a:hover { color: var(--blue); }
+.pos-col ul { list-style: none; margin: 0; padding: 0; }
+.pos-col li { padding: 6px 0; font-size: .95rem; line-height: 1.45; }
+.pos-col li a { color: var(--text-muted); text-decoration: none; }
+.pos-col li a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.feature h4 a { color: inherit; text-decoration: none; }
+.feature h4 a:hover { color: var(--blue); }
+@media (max-width: 900px) { .pos-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .pos-grid { grid-template-columns: 1fr; gap: 26px; } }
