@@ -567,6 +567,7 @@ HEALTH_HOME = '''
   });});
 })();
 </script>
+<script src="js/hero-titles.js" defer></script>
 <script>
 (function(){
   var box=document.getElementById('heroJobs');
