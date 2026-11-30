@@ -89,6 +89,7 @@
     </a>
     <div class="nav-menu" id="navMenu">
       <ul class="nav-links" id="navLinks">
+        <li><a href="hire-talent.html">Hire Talent</a></li>
         <li><a href="services.html">Services</a></li>
         <li><a href="services.html#titles">Specialties</a></li>
         <li><a href="temp-staffing.html">Temp Staffing</a></li>
@@ -208,9 +209,14 @@
 </section>
 
 <script>
-/* Card links arrive as ?candidate=GR-01 — note it in the form so we know who they asked about */
-(function(){var c=new URLSearchParams(location.search).get('candidate');if(!c||!/^[A-Z]{2}-\d{1,3}$/.test(c))return;
-var n=document.getElementById('r-notes');if(n&&!n.value)n.value="I'd like to talk about candidate "+c+".";})();
+/* Card links arrive as ?candidate=MP-01 (home page cards) or, from the Hire Talent search, as
+   ?candidate=123,456&title=Registered%20Nurse (up to five ids): note them in the form so we know who they asked about */
+(function(){var q=new URLSearchParams(location.search);
+var ids=(q.get('candidate')||'').split(',').map(function(s){return s.trim();}).filter(function(s){return /^([A-Z]{2}-\d{1,3}|\d{1,12})$/.test(s);}).slice(0,5);
+var t=(q.get('title')||'').replace(/\s+/g,' ').trim().slice(0,90);
+var r=document.getElementById('r-role');if(r&&!r.value&&t)r.value=t;
+if(!ids.length)return;
+var n=document.getElementById('r-notes');if(n&&!n.value)n.value="I'd like to talk about "+(ids.length>1?"candidates ":"candidate ")+ids.join(', ')+".";})();
 </script>
 
 <!-- ── Proof strip ────────────────────────────── -->
@@ -238,6 +244,7 @@ var n=document.getElementById('r-notes');if(n&&!n.value)n.value="I'd like to tal
       <div class="footer-col">
         <h4>Explore</h4>
         <ul>
+          <li><a href="hire-talent.html">Hire Talent</a></li>
           <li><a href="services.html">Healthcare Recruiting</a></li>
           <li><a href="temp-staffing.html">Temp Staffing</a></li>
           <li><a href="partners.html">Partner Program</a></li>

@@ -16,6 +16,7 @@ from html import unescape
 from pathlib import Path
 
 from atlanta_areas import AREAS, SF_BASE
+from hire_talent import HIRE_TALENT, HIRE_TALENT_HEAD
 from school_articles import ARTICLES
 from school_pay import GUIDE, PAY, money, school_share
 from school_roles import DISPLAY_ORDER, GROUPS, ROLES
@@ -110,6 +111,7 @@ NAV = '''
     </a>
     <div class="nav-menu" id="navMenu">
       <ul class="nav-links" id="navLinks">
+        <li><a href="hire-talent.html">Hire Talent</a></li>
         <li><a href="services.html">Services</a></li>
         <li><a href="services.html#titles">Specialties</a></li>
         <li><a href="temp-staffing.html">Temp Staffing</a></li>
@@ -141,6 +143,7 @@ FOOTER = '''
       <div class="footer-col">
         <h4>Explore</h4>
         <ul>
+          <li><a href="hire-talent.html">Hire Talent</a></li>
           <li><a href="services.html">Healthcare Recruiting</a></li>
           <li><a href="temp-staffing.html">Temp Staffing</a></li>
           <li><a href="partners.html">Partner Program</a></li>
@@ -477,7 +480,17 @@ HEALTH_HOME = '''
       <p class="hero-lede">Clinical and non-clinical — from the front desk to the operating room to the C&#8209;suite.</p>
       <p class="hero-service-line">Temp &nbsp;·&nbsp; Temp-to-Hire &nbsp;·&nbsp; Direct Hire</p>
 
-      <form class="hero-search-form" action="https://host.pcrecruiter.net/pcrbin/jobboard.aspx" method="get" target="_blank">
+      <div class="hero-tabs" role="group" aria-label="What are you looking for?">
+        <button type="button" class="hero-tab" aria-pressed="true" data-show="talentSearch">Hire Talent</button>
+        <button type="button" class="hero-tab" aria-pressed="false" data-show="jobSearch">Find a Job</button>
+      </div>
+      <form class="hero-search-form" id="talentSearch" action="hire-talent.html" method="get">
+        <div class="hero-search-bar hero-search-bar--single">
+          <input type="text" name="title" placeholder="Job title — e.g. Registered Nurse, Medical Assistant…" aria-label="Job title you are hiring for" autocomplete="off">
+          <button type="submit">[[ico:search]] Find Talent</button>
+        </div>
+      </form>
+      <form class="hero-search-form" id="jobSearch" action="https://host.pcrecruiter.net/pcrbin/jobboard.aspx" method="get" target="_blank" hidden>
         <input type="hidden" name="uid" value="Staff Financial.npsg">
         <div class="hero-search-bar">
           <input type="text" name="keyword" placeholder="Keyword — e.g. RN, PA-C, Medical Coder…" aria-label="Keyword">
@@ -520,6 +533,17 @@ HEALTH_HOME = '''
     </aside>
   </div>
 </section>
+<script>
+/* HIRE_TALENT_SEARCH_v1: the hero search switches between hiring (hire-talent.html) and job seekers (the job board) */
+(function(){
+  var tabs=document.querySelectorAll('.hero-tab');
+  Array.prototype.forEach.call(tabs,function(t){t.addEventListener('click',function(){
+    Array.prototype.forEach.call(tabs,function(o){var on=o===t;o.setAttribute('aria-pressed',on?'true':'false');
+      var f=document.getElementById(o.getAttribute('data-show'));if(f)f.hidden=!on;});
+    var box=document.querySelector('#'+t.getAttribute('data-show')+' input[type="text"]');if(box)box.focus();
+  });});
+})();
+</script>
 <script>
 (function(){
   var box=document.getElementById('heroJobs');
@@ -1292,9 +1316,14 @@ REQUEST = '''
 </section>
 
 <script>
-/* Card links arrive as ?candidate=GR-01 — note it in the form so we know who they asked about */
-(function(){var c=new URLSearchParams(location.search).get('candidate');if(!c||!/^[A-Z]{2}-\\d{1,3}$/.test(c))return;
-var n=document.getElementById('r-notes');if(n&&!n.value)n.value="I'd like to talk about candidate "+c+".";})();
+/* Card links arrive as ?candidate=MP-01 (home page cards) or, from the Hire Talent search, as
+   ?candidate=123,456&title=Registered%20Nurse (up to five ids): note them in the form so we know who they asked about */
+(function(){var q=new URLSearchParams(location.search);
+var ids=(q.get('candidate')||'').split(',').map(function(s){return s.trim();}).filter(function(s){return /^([A-Z]{2}-\\d{1,3}|\\d{1,12})$/.test(s);}).slice(0,5);
+var t=(q.get('title')||'').replace(/\\s+/g,' ').trim().slice(0,90);
+var r=document.getElementById('r-role');if(r&&!r.value&&t)r.value=t;
+if(!ids.length)return;
+var n=document.getElementById('r-notes');if(n&&!n.value)n.value="I'd like to talk about "+(ids.length>1?"candidates ":"candidate ")+ids.join(', ')+".";})();
 </script>
 
 <!-- ── Proof strip ────────────────────────────── -->
@@ -3216,6 +3245,9 @@ PAGES = [
     ("index.html", "Healthcare Recruiting &amp; Staffing in Atlanta | MedPoint Partners",
      "Atlanta healthcare recruiting and staffing: nurses, NPs, PAs, physicians, allied health, medical office and revenue cycle. Temp, temp-to-hire and Direct Hire.",
      HOME, faq_schema(), HOME_HEAD),
+    ("hire-talent.html", "Find Healthcare Talent | MedPoint Partners",
+     "Search healthcare talent by job title: nurses, NPs, PAs, medical assistants, medical office and revenue cycle staff. Filter by location, skills, education and years, then talk with us.",
+     HIRE_TALENT, None, HIRE_TALENT_HEAD),
     ("services.html", "Healthcare Recruiting &amp; Staffing Services | MedPoint Partners",
      "Direct hire, temp, temp-to-hire, retained search, and RPO for clinical and non-clinical healthcare roles.",
      SERVICES, None, ""),
@@ -3304,7 +3336,7 @@ def write_qr_codes():
     print("wrote", len(ROLES) + 1, "QR codes")
 
 
-BUILD_DATE = "2026-11-17"   # lastmod for sitemap.xml; bump it when pages change
+BUILD_DATE = "2026-11-29"   # lastmod for sitemap.xml; bump it when pages change
 
 
 def page_priority(file):
@@ -3312,7 +3344,7 @@ def page_priority(file):
         return "1.0"
     if file in ("school-staffing.html", "hire-school-staff.html"):
         return "0.9"
-    if file in ("school-teletherapy-staffing.html", "services.html") or file in {r["file"] for r in ROLES}:
+    if file in ("school-teletherapy-staffing.html", "services.html", "hire-talent.html") or file in {r["file"] for r in ROLES}:
         return "0.8"
     if file in {r.get("tele_file") for r in ROLES} or file in {st["file"] for st in STATES} or file in {f for f, *_ in AREA_PAGES}:
         return "0.7"
@@ -3347,6 +3379,7 @@ Accounting and finance roles (CFOs, controllers, accountants), in healthcare or 
 ## Pages
 - Home: {SITE}/
 - Services: {u("services.html")}
+- Hire Talent (search healthcare candidates by job title, then ask about up to five): {u("hire-talent.html")}
 - Healthcare temps: {u("temp-staffing.html")}
 - Get Started (request healthcare talent): {u("request-talent.html")}
 - Partner Program (10% of direct hire fees, 25% of temp net spread, paid monthly): {u("partners.html")}

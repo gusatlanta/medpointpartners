@@ -146,6 +146,7 @@
     </a>
     <div class="nav-menu" id="navMenu">
       <ul class="nav-links" id="navLinks">
+        <li><a href="hire-talent.html">Hire Talent</a></li>
         <li><a href="services.html">Services</a></li>
         <li><a href="services.html#titles">Specialties</a></li>
         <li><a href="temp-staffing.html">Temp Staffing</a></li>
@@ -182,7 +183,17 @@
       <p class="hero-lede">Clinical and non-clinical — from the front desk to the operating room to the C&#8209;suite.</p>
       <p class="hero-service-line">Temp &nbsp;·&nbsp; Temp-to-Hire &nbsp;·&nbsp; Direct Hire</p>
 
-      <form class="hero-search-form" action="https://host.pcrecruiter.net/pcrbin/jobboard.aspx" method="get" target="_blank">
+      <div class="hero-tabs" role="group" aria-label="What are you looking for?">
+        <button type="button" class="hero-tab" aria-pressed="true" data-show="talentSearch">Hire Talent</button>
+        <button type="button" class="hero-tab" aria-pressed="false" data-show="jobSearch">Find a Job</button>
+      </div>
+      <form class="hero-search-form" id="talentSearch" action="hire-talent.html" method="get">
+        <div class="hero-search-bar hero-search-bar--single">
+          <input type="text" name="title" placeholder="Job title — e.g. Registered Nurse, Medical Assistant…" aria-label="Job title you are hiring for" autocomplete="off">
+          <button type="submit"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Find Talent</button>
+        </div>
+      </form>
+      <form class="hero-search-form" id="jobSearch" action="https://host.pcrecruiter.net/pcrbin/jobboard.aspx" method="get" target="_blank" hidden>
         <input type="hidden" name="uid" value="Staff Financial.npsg">
         <div class="hero-search-bar">
           <input type="text" name="keyword" placeholder="Keyword — e.g. RN, PA-C, Medical Coder…" aria-label="Keyword">
@@ -225,6 +236,17 @@
     </aside>
   </div>
 </section>
+<script>
+/* HIRE_TALENT_SEARCH_v1: the hero search switches between hiring (hire-talent.html) and job seekers (the job board) */
+(function(){
+  var tabs=document.querySelectorAll('.hero-tab');
+  Array.prototype.forEach.call(tabs,function(t){t.addEventListener('click',function(){
+    Array.prototype.forEach.call(tabs,function(o){var on=o===t;o.setAttribute('aria-pressed',on?'true':'false');
+      var f=document.getElementById(o.getAttribute('data-show'));if(f)f.hidden=!on;});
+    var box=document.querySelector('#'+t.getAttribute('data-show')+' input[type="text"]');if(box)box.focus();
+  });});
+})();
+</script>
 <script>
 (function(){
   var box=document.getElementById('heroJobs');
@@ -645,6 +667,7 @@
       <div class="footer-col">
         <h4>Explore</h4>
         <ul>
+          <li><a href="hire-talent.html">Hire Talent</a></li>
           <li><a href="services.html">Healthcare Recruiting</a></li>
           <li><a href="temp-staffing.html">Temp Staffing</a></li>
           <li><a href="partners.html">Partner Program</a></li>

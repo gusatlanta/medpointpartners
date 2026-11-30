@@ -116,7 +116,7 @@ img { max-width: 100%; display: block; }
 }
 .navbar.scrolled { box-shadow: 0 4px 20px rgba(14,34,64,.08); }
 .nav-inner { display: flex; align-items: center; height: var(--nav-h); gap: 24px; }
-.navbar > .container { max-width: 1240px; }  /* a little wider than the page so six links + two buttons fit */
+.navbar > .container { max-width: 1240px; }  /* a little wider than the page so seven links + two buttons fit */
 
 .nav-menu { display: flex; align-items: center; flex: 1; gap: 14px; }
 .nav-links { display: flex; align-items: stretch; list-style: none; gap: 2px; margin-left: auto; }
@@ -276,6 +276,21 @@ img { max-width: 100%; display: block; }
   .hero-search-bar button { justify-content: center; }
   .hero .hero-service-line { letter-spacing: .1em; font-size: .78rem; }
 }
+/* Hire Talent / Find a Job switch over the home search (HIRE_TALENT_SEARCH_v1) */
+.hero-tabs {
+  display: inline-flex; gap: 4px; margin-top: 30px; padding: 4px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 100px;
+}
+.hero-tab {
+  border: 0; background: transparent; color: rgba(255,255,255,.85); cursor: pointer;
+  font-family: var(--font-body); font-size: .9rem; font-weight: 600; padding: 9px 22px; border-radius: 100px;
+  transition: background .18s, color .18s;
+}
+.hero-tab:hover { color: var(--white); }
+.hero-tab[aria-pressed="true"] { background: var(--white); color: var(--blue-dark); }
+.hero-tabs ~ .hero-search-form { margin-top: 14px; }
+.hero-search-form[hidden] { display: none; }
+.hero-search-bar--single input[type="text"] { border-right: 0; border-bottom: 0; }
 
 /* ── Section basics ───────────────────────────── */
 .section { padding: 88px 0; }
