@@ -418,6 +418,7 @@ def profiles_section(kicker, h2, sub):
         win = (f'<div class="mpc-card-win"><span class="mpc-win-label">Track record</span>'
                f'<span class="mpc-win-text">{e(p["highlight"])}</span></div>') if p.get("highlight") else ""
         cards.append(f'<a class="mpc-card" href="request-talent.html?candidate={e(p["code"])}">'
+                     f'<img class="card-logo" src="/img/medpoint-logo.png" alt="MedPoint Partners" width="170" height="32">'
                      f'<div class="mpc-card-head"><div class="mpc-avatar">{e(initials)}</div>'
                      f'<div><div class="mpc-card-title">{e(p["title"])}</div>'
                      f'<div class="mpc-card-loc">[[ico:pin]] {e(p.get("location") or "")}</div></div></div>'

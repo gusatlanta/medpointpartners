@@ -127,6 +127,7 @@
       : '';
     var link = /^https:\/\//.test(p.link || '') ? p.link : '';
     return '<div class="match-card' + (best ? ' match-card--best' : '') + '">'
+      + '<img class="card-logo" src="/img/medpoint-logo.png" alt="MedPoint Partners" width="170" height="32">'
       + '<div class="match-eyebrow">' + esc(p.eyebrow || p.title || r.d.one) + '</div>'
       + (p.big ? '<div class="match-big">' + esc(p.big) + '</div>' : '')
       + (p.big_label ? '<div class="match-label">' + esc(p.big_label) + '</div>' : '')

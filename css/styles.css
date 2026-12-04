@@ -846,6 +846,7 @@ footer { background: #081a33; padding: 64px 0 30px; color: rgba(255,255,255,.6);
 .match-empty .btn { margin-top: 18px; }
 .match-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .match-head h3 { font-size: 1.15rem; }
+.card-logo { display: block; height: 32px; width: auto; max-width: 168px; object-fit: contain; object-position: left center; margin: 0 0 10px; background: #fff; }
 .match-card { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg); }
 .match-card--best { border-color: var(--teal); box-shadow: var(--shadow); }
 .match-eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-dark); }
