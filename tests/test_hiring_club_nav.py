@@ -46,9 +46,33 @@ class HiringClubNavTest(unittest.TestCase):
                 text,
                 rel,
             )
-            self.assertIn("$249", text, rel)
-            self.assertNotIn("After December 31", text, rel)
-            self.assertNotIn("$399", text, rel)
+            price = '$249 <span class="jtc-per">a year</span>'
+            later = "Join by Dec 31, then $399."
+            price_at = text.find(price)
+            later_at = text.find(later)
+            button_at = text.find('class="jtc-btn"', price_at if price_at >= 0 else 0)
+            self.assertGreater(price_at, -1, rel)
+            self.assertGreater(later_at, price_at, rel)
+            self.assertGreater(button_at, later_at, rel)
+            self.assertEqual(text.count(later), 1, rel)
+            self.assertNotIn("249" + ".99", text, rel)
+            self.assertNotIn("founding" + " member", text.lower(), rel)
+
+    def test_every_join_block_has_the_dec_31_line(self):
+        later = "Join by Dec 31, then $399."
+        blocks = []
+        for path in _html_files():
+            text = path.read_text(encoding="utf-8")
+            rel = str(path.relative_to(ROOT))
+            self.assertNotIn("249" + ".99", text, rel)
+            self.assertNotIn("founding" + " member", text.lower(), rel)
+            if 'id="join-the-club"' in text or 'class="jtc-price"' in text:
+                blocks.append(rel)
+                price_at = text.find('$249 <span class="jtc-per">a year</span>')
+                later_at = text.find(later)
+                self.assertGreater(price_at, -1, rel)
+                self.assertGreater(later_at, price_at, rel)
+        self.assertEqual(blocks, ["index.html"])
 
 
 
