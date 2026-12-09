@@ -496,8 +496,8 @@ HOME_HEAD = '''
 
 # The home page. School staffing moved to hireschoolstaff.com on 2026-10-31, so healthcare leads
 # again and a banner above it sends districts to the new site.
-# JOIN_THE_CLUB_v1. Headline and bullets are this brand's door. Under "$249 a year":
-# "Join by Dec 31, then $399." (Gus, 2026-12-06).
+# JOIN_THE_CLUB_v1. Headline and bullets are this brand's door. Under "$995 a year":
+# "One plan. A year of membership." (Gus, 2026-12-06).
 JOIN_THE_CLUB = '''
 <style>
   /* JOIN_THE_CLUB_v1: white band, brand ink and blue, one green button. */
@@ -516,7 +516,7 @@ JOIN_THE_CLUB = '''
   @media(max-width:800px){.jtc-inner{grid-template-columns:1fr;padding:36px 18px;gap:24px;}}
 </style>
 
-<!-- JOIN_THE_CLUB_v1. Headline and bullets are this brand's door in hiring_club.JOIN_PITCH. Price is $249 a year. -->
+<!-- JOIN_THE_CLUB_v1. Headline and bullets are this brand's door in hiring_club.JOIN_PITCH. Price is $995 a year. -->
 <section class="jtc" id="join-the-club" aria-labelledby="jtcH">
   <div class="jtc-inner">
     <div>
@@ -530,8 +530,8 @@ JOIN_THE_CLUB = '''
       </ul>
     </div>
     <div class="jtc-card">
-      <p class="jtc-price">$249 <span class="jtc-per">a year</span></p>
-      <p class="jtc-later">Join by Dec 31, then $399.</p>
+      <p class="jtc-price">$995 <span class="jtc-per">a year</span></p>
+      <p class="jtc-later">One plan. A year of membership.</p>
       <a class="jtc-btn" href="https://100xrecruiting.com/hiring-club/join?b=medpoint">Join the Club</a>
     </div>
   </div>
