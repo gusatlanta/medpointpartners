@@ -80,6 +80,38 @@ window.switchMegaTab = function (tab, btn) {
   }
   function showMsg(c, text) { c.msg.textContent = text; c.msg.hidden = false; }
 
+  // LEAD_MATH_v1 (Gus 12-29): a small sum from 100X on top of the box. The answer travels inside
+  // cf_turnstile_response. If 100X can't be reached the question stays hidden and 100X decides.
+  function askSum(c) {
+    fetch(HUNDREDX_API + '/api/public/math-question', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.token) return;
+        c.sum.token = j.token;
+        c.sum.text.textContent = j.question;
+        c.sum.input.value = '';
+        c.sum.row.style.display = 'block';
+      })
+      .catch(function () {});
+  }
+  function sumRow() {
+    var row = document.createElement('label');
+    row.className = 'math-check';
+    row.style.cssText = 'display:none;margin:0 0 14px;font-weight:600;';
+    var text = document.createElement('span');
+    text.style.cssText = 'display:block;margin-bottom:4px;';
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.autocomplete = 'off';
+    input.maxLength = 3;
+    input.style.cssText = 'width:110px;padding:8px 10px;border:1px solid #c7ced8;border-radius:8px;'
+      + 'font:inherit;background:#fff;color:#1d2226;';
+    row.appendChild(text);
+    row.appendChild(input);
+    return { row: row, text: text, input: input, token: '' };
+  }
+
   if (forms.length) {
     window.mpTurnstileReady = renderChecks;
     var ts = document.createElement('script');
@@ -106,14 +138,20 @@ window.switchMegaTab = function (tab, btn) {
     msg.hidden = true;
     msg.style.cssText = 'color:#b42318;font-size:.88rem;font-weight:500;margin:-6px 0 12px;';
     var spot = submitBtn ? submitBtn : null;
+    var sum = sumRow();
+    (spot ? spot.parentNode : form).insertBefore(sum.row, spot);
     (spot ? spot.parentNode : form).insertBefore(box, spot);
     (spot ? spot.parentNode : form).insertBefore(msg, spot);
-    var check = { box: box, msg: msg, id: null, failed: null };
+    var check = { box: box, msg: msg, id: null, failed: null, sum: sum };
     checks.push(check);
+    askSum(check);
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
+      if (check.sum.token && !check.sum.input.value.trim()) {
+        showMsg(check, 'Please answer the math question, then send again.'); return;
+      }
       var token = humanToken(check);
       if (!token && check.id != null && !check.failed) { showMsg(check, TICK_MSG); return; }
       msg.hidden = true;
@@ -150,18 +188,20 @@ window.switchMegaTab = function (tab, btn) {
             inquiry_type:     form.dataset.form,
             notes:            notes,
             hp_website:       d.hp_website || '',
-            cf_turnstile_response: token,
+            cf_turnstile_response: token && check.sum.token
+              ? token + '~math~' + check.sum.token + '~' + check.sum.input.value.trim() : token,
           }),
         });
         var json = await res.json().catch(function () { return {}; });
         resetCheck(check);   // a token works once; a second send needs a fresh one
+        askSum(check);
         if (json.ok) {
           form.reset();
           if (successEl) successEl.style.display = 'block';
           if (btn) { btn.textContent = 'Sent ✓'; }
         } else if (json.error === 'human_check') {
           if (btn) { btn.disabled = false; btn.textContent = orig; }
-          showMsg(check, check.failed
+          showMsg(check, check.failed && json.reason !== 'math'
             ? 'The "Verify you are human" box didn\'t load. Please refresh the page and try again, or call 404-250-0790.'
             : (json.message || TICK_MSG));
         } else {
