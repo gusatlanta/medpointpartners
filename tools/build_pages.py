@@ -3622,7 +3622,7 @@ SCHOOL_PAGES = [
 MOVED = {e[0] for e in SCHOOL_PAGES} | {"school-flyer.html"}
 
 PAGES = [
-    ("index.html", "Healthcare Recruiting &amp; Staffing in Atlanta | MedPoint Partners",
+    ("index.html", "Healthcare Recruiting in Atlanta | MedPoint Partners",
      "Atlanta healthcare recruiting and staffing: nurses, NPs, PAs, physicians, allied health, medical office and revenue cycle. Temp, temp-to-hire and Direct Hire.",
      HOME, faq_schema(), HOME_HEAD),
     ("hire-talent.html", "Find Healthcare Talent | MedPoint Partners",
