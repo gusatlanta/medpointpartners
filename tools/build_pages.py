@@ -3811,3 +3811,8 @@ if __name__ == "__main__":
         (OUT / file).parent.mkdir(exist_ok=True)
         (OUT / file).write_text(forward_page(to), encoding="utf-8")
     print("wrote", len(OLD_LINKS), "forwarding pages for old addresses")
+
+# SHORT_TITLES_v1: keep the titles this build writes short enough for Google
+if __name__ == "__main__":
+    import pathlib, subprocess, sys
+    subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("short_titles.py")), str(pathlib.Path(__file__).resolve().parents[1])], check=True)
